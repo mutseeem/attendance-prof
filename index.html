@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professor Portal - Ethereal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.19.3/package/dist/xlsx.full.min.js"></script>
+
+    <style>
+        :root { --primary: #6366f1; --glass-bg: rgba(255, 255, 255, 0.65); }
+        body { font-family: 'Outfit', sans-serif; background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab); background-size: 400% 400%; animation: gradientBG 15s ease infinite; overflow: hidden; }
+        @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .glass-panel { background: var(--glass-bg); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.4); box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1); }
+        .glass-card { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(8px); border-radius: 24px; border: 1px solid rgba(255,255,255,0.6); transition: all 0.3s; cursor: pointer; }
+        .glass-card:hover { transform: translateY(-5px); background: rgba(255, 255, 255, 0.95); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+        
+        .floating-row { background: rgba(255,255,255,0.6); margin-bottom: 8px; border-radius: 16px; transition: 0.2s; }
+        .floating-row:hover { background: white; transform: scale(1.005); }
+
+        /* --- INTERACTIVE BUTTONS --- */
+        .check-btn { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #e2e8f0; color: white; transition: all 0.3s; font-size: 1.2rem; cursor: pointer; }
+        .check-btn:hover:not(:disabled) { transform: scale(1.1); }
+        .check-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        
+        .check-btn.present-active { background: #10b981; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4); }
+        .check-btn.absent-active { background: #ef4444; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4); }
+        
+        .locked-session { opacity: 0.4; pointer-events: none; filter: grayscale(1); }
+        .future-session { opacity: 0.6; pointer-events: none; }
+        
+        .status-badge { font-size: 0.7rem; font-weight: bold; text-transform: uppercase; padding: 2px 8px; border-radius: 10px; margin-top: 4px; display: inline-block; }
+        .badge-live { background: #d1fae5; color: #059669; animation: pulse 2s infinite; }
+        .badge-locked { background: #f3f4f6; color: #6b7280; }
+        .badge-future { background: #e0e7ff; color: #4338ca; }
+        .badge-completed { background: #10b981; color: white; }
+        .badge-auto-saved { background: #fef3c7; color: #92400e; animation: pulse 2s infinite; }
+        
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
+
+        .fade-in { animation: fadeIn 0.5s ease forwards; opacity: 0; }
+        @keyframes fadeIn { to { opacity: 1; } }
+
+        /* Auto-save indicator */
+        .save-indicator {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            z-index: 100;
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        .save-indicator.saving { background: #f59e0b; }
+        .save-indicator.saved { background: #10b981; }
+        .save-indicator.error { background: #ef4444; }
+    </style>
+</head>
+<body class="flex flex-col h-screen">
+
+    <div id="saveIndicator" class="save-indicator hidden">
+        <i class="fas fa-spinner fa-spin"></i>
+        <span id="saveMessage">Saving...</span>
+    </div>
+
+    <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-white/30 backdrop-blur-xl">
+        <div class="glass-panel p-10 rounded-[40px] w-full max-w-sm text-center shadow-2xl border-white/60">
+            <img src="src/hisLogo.png" alt="University Logo" class="w-24 h-24 mx-auto mb-6 object-contain">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">Professor Portal</h2>
+            <input id="loginEmail" type="email" class="w-full p-4 mb-3 rounded-xl bg-white/50 border-transparent focus:bg-white outline-none transition" placeholder="Email Address">
+            <input id="loginPass" type="password" class="w-full p-4 mb-6 rounded-xl bg-white/50 border-transparent focus:bg-white outline-none transition" placeholder="Password">
+            <button onclick="login()" class="w-full py-4 rounded-xl bg-indigo-600 text-white font-bold shadow-lg hover:translate-y-[-2px] transition">Enter Dashboard</button>
+            <p id="loginError" class="text-red-500 text-sm mt-4 hidden"></p>
+        </div>
+    </div>
+
+    <div id="app-container" class="hidden flex flex-col h-full bg-transparent relative z-10">
+        <header class="h-24 px-10 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-3">
+                <img src="src/hisLogo.png" alt="Logo" class="w-10 h-10 object-contain">
+                <div>
+                    <h1 class="text-3xl font-bold text-white drop-shadow-sm">Welcome, <span id="profNameDisplay" class="text-indigo-800">Prof</span></h1>
+                    <p id="clock" class="text-white/80 text-sm font-mono mt-1">Checking time...</p>
+                </div>
+            </div>
+            <button onclick="logout()" class="glass-panel px-6 py-2 rounded-full font-bold text-red-500 hover:bg-white transition shadow-sm">Sign Out</button>
+        </header>
+
+        <main class="flex-1 overflow-y-auto px-10 pb-6">
+            <div id="dashboardView" class="fade-in">
+                <div class="flex items-center gap-4 mb-6">
+                    <img src="src/hisLogo.png" alt="Logo" class="w-12 h-12 object-contain">
+                    <h2 class="text-2xl font-bold text-white">Today's Classes</h2>
+                </div>
+                <div id="classesGrid" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+            </div>
+
+            <div id="studentsView" class="hidden fade-in flex flex-col h-full">
+                <div class="flex justify-between items-end mb-4 shrink-0">
+                    <div>
+                        <button onclick="showDashboard()" class="text-white/80 hover:text-white font-bold mb-2 flex items-center"><i class="fas fa-arrow-left mr-2"></i> Schedule</button>
+                        <div class="glass-panel px-6 py-3 rounded-2xl inline-block flex items-center gap-3">
+                            <img src="src/hisLogo.png" alt="Logo" class="w-8 h-8 object-contain">
+                            <div>
+                                <h2 id="activeModuleName" class="text-2xl font-bold text-indigo-700">Module</h2>
+                                <p id="activeGroupName" class="text-gray-500 font-bold">Group</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex gap-3">
+                        <button id="btnManualSave" onclick="manualSave()" class="bg-amber-500 text-white px-6 py-3 rounded-xl font-bold shadow-lg flex items-center hover:bg-amber-600 transition">
+                            <i class="fas fa-save mr-2"></i> Save Progress
+                        </button>
+                        <button id="btnDownload" onclick="downloadFinalReport()" class="hidden bg-emerald-500 text-white px-6 py-3 rounded-xl font-bold shadow-lg flex items-center hover:bg-emerald-600 transition">
+                            <i class="fas fa-file-excel mr-2"></i> Download Final Report
+                        </button>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-0 rounded-3xl overflow-hidden flex-1 flex flex-col">
+                    <div id="tableHeader" class="grid grid-cols-12 gap-4 px-6 py-4 border-b border-gray-200/50 shadow-sm bg-white/40 sticky top-0 z-20">
+                        <div class="col-span-3 text-xs font-bold text-gray-500 uppercase tracking-wider mt-2">Student</div>
+                    </div>
+                    <div id="studentsContainer" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+                </div>
+
+                <div class="mt-4 text-xs text-gray-500 flex items-center justify-between">
+                    <div>
+                        <i class="far fa-clock mr-1"></i>
+                        <span id="lastSavedTime">Not saved yet</span>
+                    </div>
+                    <div id="autoSaveStatus" class="text-emerald-600">
+                        <i class="fas fa-check-circle mr-1"></i> Auto-save enabled
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="toast" class="fixed bottom-10 right-10 bg-gray-800 text-white px-6 py-4 rounded-xl shadow-2xl transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <i class="fas fa-info-circle mr-2 text-indigo-400"></i> <span id="toastMsg">Saved</span>
+    </div>
+
+    <script>
+        const firebaseConfig = { 
+            apiKey: "AIzaSyCcnFWLmLlCiW0aJ57HsrYW9iFyA8NuibQ", 
+            authDomain: "his-bank.firebaseapp.com", 
+            projectId: "his-bank", 
+            storageBucket: "his-bank.firebasestorage.app", 
+            messagingSenderId: "58642918698", 
+            appId: "1:58642918698:web:1d1de10fa827b8f3fbc253" 
+        };
+        
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        let currentProf = null;
+        let activeContext = { 
+            docId: null, 
+            schedule: null, 
+            totalSessions: 0,
+            id: null,
+            name: null,
+            groupName: null,
+            specId: null,
+            yearId: null,
+            targetGroupId: null
+        };
+        let studentsData = []; 
+        let completedSessions = [];
+        let autoSaveTimer = null;
+        let lastSavedData = null;
+        let hasUnsavedChanges = false;
+
+        // --- TIME LOGIC ---
+        const SESSION_MINS = 90;
+        const BREAK_MINS = 10;
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toLocaleTimeString([], {weekday:'long', hour:'2-digit', minute:'2-digit'});
+            if(activeContext.schedule) {
+                checkAutoLogic();
+                // Auto-save every minute if there are unsaved changes
+                if (hasUnsavedChanges) {
+                    scheduleAutoSave();
+                }
+            }
+        }
+        setInterval(updateClock, 30000); // Check every 30s
+
+        // --- AUTO-SAVE FUNCTIONS ---
+        function showSaveIndicator(status, message) {
+            const indicator = document.getElementById('saveIndicator');
+            const messageSpan = document.getElementById('saveMessage');
+            
+            indicator.classList.remove('hidden', 'saving', 'saved', 'error');
+            
+            if (status === 'saving') {
+                indicator.classList.add('saving');
+                messageSpan.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Saving...';
+            } else if (status === 'saved') {
+                indicator.classList.add('saved');
+                messageSpan.innerHTML = '<i class="fas fa-check-circle mr-2"></i> All changes saved';
+                setTimeout(() => indicator.classList.add('hidden'), 3000);
+            } else if (status === 'error') {
+                indicator.classList.add('error');
+                messageSpan.innerHTML = '<i class="fas fa-exclamation-circle mr-2"></i> Save failed';
+            }
+        }
+
+        function scheduleAutoSave() {
+            if (autoSaveTimer) {
+                clearTimeout(autoSaveTimer);
+            }
+            autoSaveTimer = setTimeout(() => {
+                if (hasUnsavedChanges && activeContext.docId) {
+                    saveAttendanceToDatabase(false); // silent save
+                }
+            }, 30000); // Auto-save every 30 seconds if there are changes
+        }
+
+        async function saveAttendanceToDatabase(showNotification = true) {
+            if (!activeContext.docId || !studentsData.length) return;
+            
+            try {
+                if (showNotification) {
+                    showSaveIndicator('saving', 'Saving...');
+                }
+                
+                const reportRef = db.collection('attendance_reports').doc(activeContext.docId);
+                
+                // Get existing report data
+                const reportDoc = await reportRef.get();
+                let existingCompletedSessions = [];
+                let existingSessionDates = {};
+                
+                if (reportDoc.exists) {
+                    const existingData = reportDoc.data();
+                    existingCompletedSessions = existingData.completedSessions || [];
+                    existingSessionDates = existingData.sessionDates || {};
+                }
+                
+                // Merge completed sessions
+                const allCompletedSessions = [...new Set([...existingCompletedSessions, ...completedSessions])].sort((a,b) => a-b);
+                
+                // Create student map to merge data
+                const studentMap = new Map();
+                
+                // Get existing students from database if any
+                if (reportDoc.exists && reportDoc.data().students) {
+                    reportDoc.data().students.forEach(s => {
+                        studentMap.set(s.id, { ...s });
+                    });
+                }
+                
+                // Update with current students data
+                studentsData.forEach(s => {
+                    if (studentMap.has(s.id)) {
+                        const existing = studentMap.get(s.id);
+                        for(let i=1; i<=activeContext.totalSessions; i++) {
+                            if (s[`s${i}`]) {
+                                existing[`s${i}`] = s[`s${i}`];
+                            }
+                        }
+                        studentMap.set(s.id, existing);
+                    } else {
+                        studentMap.set(s.id, { ...s });
+                    }
+                });
+                
+                const mergedStudents = Array.from(studentMap.values());
+                
+                // Check if all sessions are completed
+                const isFinalized = allCompletedSessions.length === activeContext.totalSessions;
+                
+                // Prepare report data
+                const reportData = {
+                    moduleId: activeContext.id,
+                    moduleName: activeContext.name,
+                    groupName: activeContext.groupName,
+                    profId: currentProf.id,
+                    profName: currentProf.name,
+                    specId: activeContext.specId,
+                    yearId: activeContext.yearId,
+                    totalSessions: activeContext.totalSessions,
+                    completedSessions: allCompletedSessions,
+                    students: mergedStudents,
+                    lastUpdated: new Date().toISOString(),
+                    status: isFinalized ? 'finalized' : 'in_progress',
+                    sessionDates: existingSessionDates,
+                    schedule: activeContext.schedule,
+                    targetGroupId: activeContext.targetGroupId || null
+                };
+                
+                // Save to database
+                await reportRef.set(reportData, { merge: true });
+                
+                // Update local data
+                lastSavedData = JSON.stringify(mergedStudents);
+                hasUnsavedChanges = false;
+                completedSessions = allCompletedSessions;
+                
+                // Update last saved time
+                document.getElementById('lastSavedTime').innerText = `Last saved: ${new Date().toLocaleTimeString()}`;
+                
+                if (showNotification) {
+                    showSaveIndicator('saved', 'Saved');
+                    showToast('Progress saved automatically');
+                }
+                
+                // Update UI if all sessions completed
+                if (isFinalized) {
+                    document.getElementById('btnDownload').classList.remove('hidden');
+                    document.getElementById('autoSaveStatus').innerHTML = '<i class="fas fa-lock mr-1"></i> Report finalized';
+                }
+                
+            } catch (error) {
+                console.error('Save error:', error);
+                if (showNotification) {
+                    showSaveIndicator('error', 'Save failed');
+                    showToast('Failed to save changes', 'error');
+                }
+            }
+        }
+
+        function manualSave() {
+            saveAttendanceToDatabase(true);
+        }
+
+        // --- DASHBOARD ---
+        async function loadDashboard() {
+            const grid = document.getElementById('classesGrid'); 
+            grid.innerHTML = '<p class="text-white">Loading...</p>';
+            const today = new Date().toLocaleDateString('en-US', { weekday: 'long' });
+            
+            const snap = await db.collection('modules').where('profId', '==', currentProf.id).get();
+            grid.innerHTML = '';
+            
+            let count = 0;
+            for(const doc of snap.docs) {
+                const m = doc.data();
+                if(m.schedule?.day !== today) continue;
+                count++;
+                
+                // Fetch group name
+                let gName = "All Groups";
+                if (m.targetGroupId) {
+                    const gs = await db.collection('groups').doc(m.targetGroupId).get();
+                    if (gs.exists) gName = gs.data().name;
+                } else {
+                    const gq = await db.collection('groups')
+                        .where('specId', '==', m.specId)
+                        .where('yearId', '==', m.yearId)
+                        .limit(1).get();
+                    if(!gq.empty) gName = gq.docs[0].data().name + " (All)";
+                }
+
+                const reportId = `${doc.id}_${gName.replace(/\s+/g, '_')}`;
+                const reportDoc = await db.collection('attendance_reports').doc(reportId).get();
+                const reportData = reportDoc.exists ? reportDoc.data() : null;
+                const isFinalized = reportData?.status === 'finalized';
+                const completedCount = reportData?.completedSessions?.length || 0;
+                
+                const el = document.createElement('div');
+                el.className = "glass-card p-6 relative overflow-hidden";
+                el.onclick = () => openClass({ 
+                    id: doc.id, 
+                    ...m, 
+                    groupName: gName,
+                    docId: reportId
+                });
+                
+                el.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="bg-white/80 text-indigo-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm">${m.schedule.startTime}</span>
+                        <span class="bg-pink-100 text-pink-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm">${m.schedule.sessionCount} Sessions</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800">${m.name}</h3>
+                    <p class="text-gray-600 font-medium mt-1">${gName}</p>
+                    <div class="mt-4 flex items-center justify-between text-xs">
+                        <div class="flex items-center text-gray-500 font-bold uppercase tracking-wider">
+                            <span class="w-2 h-2 rounded-full ${isFinalized ? 'bg-gray-500' : completedCount > 0 ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500 animate-pulse'} mr-2"></span>
+                            ${isFinalized ? 'Completed' : completedCount > 0 ? `${completedCount}/${m.schedule.sessionCount} Sessions Done` : 'Scheduled Today'}
+                        </div>
+                        ${completedCount > 0 && !isFinalized ? '<span class="text-amber-600 text-xs"><i class="fas fa-save mr-1"></i> Auto-saved</span>' : ''}
+                    </div>
+                `;
+                grid.appendChild(el);
+            }
+            if(count===0) grid.innerHTML = '<div class="col-span-4 glass-card p-8 text-center text-gray-500">No classes scheduled for today.</div>';
+        }
+
+        // --- CLASS VIEW ---
+        async function openClass(mod) {
+            // Clear any existing auto-save timer
+            if (autoSaveTimer) {
+                clearTimeout(autoSaveTimer);
+            }
+            
+            // Create a consistent report ID based on module and group
+            const reportId = `${mod.id}_${mod.groupName.replace(/\s+/g, '_')}`;
+            
+            activeContext = { 
+                ...mod, 
+                docId: reportId,
+                totalSessions: parseInt(mod.schedule.sessionCount) 
+            };
+            
+            document.getElementById('dashboardView').classList.add('hidden');
+            document.getElementById('studentsView').classList.remove('hidden');
+            document.getElementById('activeModuleName').innerText = mod.name;
+            document.getElementById('activeGroupName').innerText = mod.groupName;
+            document.getElementById('lastSavedTime').innerText = 'Loading...';
+            
+            await loadStudents();
+            checkAutoLogic();
+            
+            // Start auto-save monitoring
+            hasUnsavedChanges = false;
+        }
+
+        async function loadStudents() {
+            const container = document.getElementById('studentsContainer');
+            const header = document.getElementById('tableHeader');
+            container.innerHTML = '<p class="text-center p-6 text-gray-500">Loading roster...</p>';
+
+            // Clear existing session headers except the first "Student" column
+            while(header.children.length > 1) header.removeChild(header.lastChild);
+            
+            // Calculate column span based on number of sessions
+            const span = Math.floor(9 / activeContext.totalSessions);
+            
+            // Create session headers
+            for(let i=1; i<=activeContext.totalSessions; i++) {
+                const div = document.createElement('div');
+                div.className = `col-span-${span} text-center flex flex-col justify-center items-center`;
+                div.innerHTML = `<span class="text-xs font-bold text-gray-500 uppercase">Session ${i}</span><span id="badge-s${i}" class="status-badge badge-future">Pending</span>`;
+                header.appendChild(div);
+            }
+
+            // Fetch existing attendance data
+            let attData = {};
+            let existingCompletedSessions = [];
+            let existingStudents = [];
+            
+            try {
+                const doc = await db.collection('attendance_reports').doc(activeContext.docId).get();
+                if(doc.exists) {
+                    const d = doc.data();
+                    // Create a map of student data
+                    d.students.forEach(s => attData[s.id] = s);
+                    existingCompletedSessions = d.completedSessions || [];
+                    completedSessions = existingCompletedSessions;
+                    existingStudents = d.students || [];
+                    
+                    // Update last saved time
+                    if (d.lastUpdated) {
+                        document.getElementById('lastSavedTime').innerText = `Last saved: ${new Date(d.lastUpdated).toLocaleTimeString()}`;
+                    }
+                } else { 
+                    completedSessions = []; 
+                }
+            } catch(e) {
+                console.log("No existing report", e);
+                completedSessions = [];
+            }
+
+            // Fetch students
+            let studentsQuery;
+            if (activeContext.targetGroupId) {
+                studentsQuery = db.collection('students').where('groupId', '==', activeContext.targetGroupId);
+            } else {
+                studentsQuery = db.collection('students')
+                    .where('specId', '==', activeContext.specId)
+                    .where('yearId', '==', activeContext.yearId);
+            }
+            
+            const sSnap = await studentsQuery.get();
+            studentsData = [];
+            
+            // Create a map of existing students for quick lookup
+            const existingStudentMap = new Map();
+            existingStudents.forEach(s => existingStudentMap.set(s.id, s));
+            
+            // Render students
+            container.innerHTML = '';
+            sSnap.forEach(doc => {
+                const s = doc.data();
+                const existing = existingStudentMap.get(doc.id) || {};
+                
+                const rec = { id: doc.id, name: s.name };
+                
+                // Load existing attendance data for each session
+                for(let i=1; i<=activeContext.totalSessions; i++) {
+                    rec[`s${i}`] = existing[`s${i}`] || attData[doc.id]?.[`s${i}`] || null;
+                }
+                studentsData.push(rec);
+
+                const row = document.createElement('div');
+                row.className = "floating-row grid grid-cols-12 gap-4 px-6 py-3 items-center";
+                
+                let btns = '';
+                for(let i=1; i<=activeContext.totalSessions; i++) {
+                    const st = rec[`s${i}`];
+                    const isCompleted = completedSessions.includes(i);
+                    const isFuture = isSessionFuture(i);
+                    
+                    btns += `
+                        <div id="sess-col-${i}-${doc.id}" class="col-span-${span} flex justify-center space-x-3 transition-all duration-500 ${isCompleted ? 'locked-session' : (isFuture ? 'future-session' : '')}">
+                            <button onclick="toggleAttendance('${doc.id}', ${i}, 'present', this)" 
+                                class="check-btn ${st==='present' ? 'present-active' : ''}" 
+                                ${isCompleted || isFuture ? 'disabled' : ''}>
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button onclick="toggleAttendance('${doc.id}', ${i}, 'absent', this)" 
+                                class="check-btn ${st==='absent' ? 'absent-active' : ''}" 
+                                ${isCompleted || isFuture ? 'disabled' : ''}>
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    `;
+                }
+                row.innerHTML = `<div class="col-span-3"><p class="font-bold text-gray-800">${s.name}</p><p class="text-xs text-gray-400">${doc.id}</p></div>${btns}`;
+                container.appendChild(row);
+            });
+            
+            // Store initial state for change detection
+            lastSavedData = JSON.stringify(studentsData);
+        }
+
+        function isSessionFuture(sessionIndex) {
+            if (!activeContext.schedule) return true;
+            
+            const now = new Date();
+            const currMins = now.getHours()*60 + now.getMinutes();
+            const [sh, sm] = activeContext.schedule.startTime.split(':').map(Number);
+            const startMins = sh*60 + sm;
+            
+            const sessStart = startMins + ((sessionIndex-1)*(SESSION_MINS+BREAK_MINS));
+            return currMins < sessStart;
+        }
+
+        // --- INTERACTION ---
+        window.toggleAttendance = (sid, sIdx, type, btn) => {
+            // Check if session is already completed or future
+            if (completedSessions.includes(sIdx) || isSessionFuture(sIdx)) {
+                showToast(`Session ${sIdx} cannot be modified`);
+                return;
+            }
+            
+            // Update UI
+            const parent = btn.parentElement;
+            parent.querySelectorAll('button').forEach(b => {
+                b.className = "check-btn";
+                b.disabled = false;
+            });
+            
+            if(type === 'present') {
+                btn.className = "check-btn present-active";
+            } else {
+                btn.className = "check-btn absent-active";
+            }
+
+            // Update Data
+            const s = studentsData.find(x => x.id === sid);
+            if(s) {
+                s[`s${sIdx}`] = type;
+                hasUnsavedChanges = true;
+                
+                // Schedule auto-save
+                scheduleAutoSave();
+            }
+        };
+
+        // --- SMART LOGIC ---
+        function checkAutoLogic() {
+            if(!activeContext.schedule) return;
+            
+            const now = new Date();
+            const currMins = now.getHours()*60 + now.getMinutes();
+            const [sh, sm] = activeContext.schedule.startTime.split(':').map(Number);
+            const startMins = sh*60 + sm;
+            
+            let sessionsJustCompleted = [];
+
+            for(let i=1; i<=activeContext.totalSessions; i++) {
+                const sessStart = startMins + ((i-1)*(SESSION_MINS+BREAK_MINS));
+                const sessEnd = sessStart + SESSION_MINS;
+                
+                const badge = document.getElementById(`badge-s${i}`);
+                const cols = document.querySelectorAll(`[id^='sess-col-${i}-']`);
+                
+                // Check if session is already completed
+                if (completedSessions.includes(i)) {
+                    if(badge) { 
+                        badge.innerText = "Completed"; 
+                        badge.className = "status-badge badge-completed"; 
+                    }
+                    cols.forEach(c => c.className = `col-span-${Math.floor(9/activeContext.totalSessions)} flex justify-center space-x-3 locked-session`);
+                    continue;
+                }
+                
+                // 1. Future (Not started)
+                if(currMins < sessStart) {
+                    if(badge) { 
+                        const minsUntil = Math.floor((sessStart - currMins) / 60) + "h " + ((sessStart - currMins) % 60) + "m";
+                        badge.innerText = `Starts in ${minsUntil}`; 
+                        badge.className = "status-badge badge-future"; 
+                    }
+                    cols.forEach(c => c.className = `col-span-${Math.floor(9/activeContext.totalSessions)} flex justify-center space-x-3 future-session`);
+                }
+                // 2. Live (Active)
+                else if(currMins >= sessStart && currMins <= sessEnd) {
+                    if(badge) { 
+                        const minsLeft = Math.floor((sessEnd - currMins) / 60) + "h " + ((sessEnd - currMins) % 60) + "m";
+                        badge.innerText = `LIVE (${minsLeft} left)`; 
+                        badge.className = "status-badge badge-live"; 
+                    }
+                    cols.forEach(c => c.className = `col-span-${Math.floor(9/activeContext.totalSessions)} flex justify-center space-x-3`);
+                }
+                // 3. Finished (Locked & Auto-Save)
+                else {
+                    if(badge) { 
+                        badge.innerText = "Finished - Saving..."; 
+                        badge.className = "status-badge badge-auto-saved"; 
+                    }
+                    cols.forEach(c => c.className = `col-span-${Math.floor(9/activeContext.totalSessions)} flex justify-center space-x-3 locked-session`);
+                    
+                    // Mark for completion
+                    if(!completedSessions.includes(i)) {
+                        sessionsJustCompleted.push(i);
+                    }
+                }
+            }
+            
+            // Handle completed sessions
+            if (sessionsJustCompleted.length > 0) {
+                completedSessions = [...new Set([...completedSessions, ...sessionsJustCompleted])];
+                saveAttendanceToDatabase(true);
+            }
+            
+            // Show Final Report Button if all done
+            if(completedSessions.length === activeContext.totalSessions) {
+                document.getElementById('btnDownload').classList.remove('hidden');
+                document.getElementById('btnManualSave').classList.add('hidden');
+                document.getElementById('autoSaveStatus').innerHTML = '<i class="fas fa-lock mr-1"></i> Report finalized';
+            } else {
+                document.getElementById('btnDownload').classList.add('hidden');
+                document.getElementById('btnManualSave').classList.remove('hidden');
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const msgSpan = document.getElementById('toastMsg');
+            
+            // Set color based on type
+            toast.className = `fixed bottom-10 right-10 px-6 py-4 rounded-xl shadow-2xl transform transition-all duration-300 z-50 ${
+                type === 'error' ? 'bg-red-600' : 'bg-gray-800'
+            }`;
+            
+            msgSpan.innerText = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 4000);
+        }
+
+        function downloadFinalReport() {
+            // Calculate attendance statistics
+            const data = [
+                ["UNIVERSITY ATTENDANCE REPORT"],
+                ["================================="],
+                [`Module:`, activeContext.name],
+                [`Group:`, activeContext.groupName],
+                [`Professor:`, currentProf.name],
+                [`Date:`, new Date().toLocaleDateString()],
+                [`Total Sessions:`, activeContext.totalSessions],
+                [`Completed Sessions:`, completedSessions.length],
+                [`Status:`, completedSessions.length === activeContext.totalSessions ? 'FINALIZED' : 'IN PROGRESS'],
+                [""],
+                ["ATTENDANCE SUMMARY"],
+                ["================================="]
+            ];
+            
+            // Calculate overall statistics
+            let totalPresent = 0;
+            let totalPossible = studentsData.length * activeContext.totalSessions;
+            
+            studentsData.forEach(s => {
+                for(let i=1; i<=activeContext.totalSessions; i++) {
+                    if (s[`s${i}`] === 'present') totalPresent++;
+                }
+            });
+            
+            const attendanceRate = totalPossible > 0 ? Math.round((totalPresent / totalPossible) * 100) : 0;
+            
+            data.push([`Overall Attendance Rate:`, `${attendanceRate}%`]);
+            data.push([`Total Students:`, studentsData.length]);
+            data.push([`Total Presences:`, totalPresent]);
+            data.push([`Total Absences:`, totalPossible - totalPresent]);
+            data.push([""]);
+            
+            // Create header with all sessions
+            const header = ["Student ID", "Student Name"];
+            for(let i=1; i<=activeContext.totalSessions; i++) header.push(`Session ${i}`);
+            header.push("Present Count");
+            header.push("Attendance Rate");
+            data.push(header);
+            
+            // Add student data
+            studentsData.forEach(s => {
+                const row = [s.id, s.name];
+                let presentCount = 0;
+                
+                for(let i=1; i<=activeContext.totalSessions; i++) {
+                    const status = s[`s${i}`] || 'N/A';
+                    if (status === 'present') presentCount++;
+                    row.push(status.toUpperCase());
+                }
+                
+                const studentRate = activeContext.totalSessions > 0 ? 
+                    Math.round((presentCount / activeContext.totalSessions) * 100) : 0;
+                row.push(`${presentCount}/${activeContext.totalSessions}`);
+                row.push(`${studentRate}%`);
+                
+                data.push(row);
+            });
+            
+            // Add footer
+            data.push([""]);
+            data.push(["================================="]);
+            data.push(["Report generated on:", new Date().toLocaleString()]);
+            data.push(["Signed by Professor:", currentProf.name]);
+            
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            
+            // Set column widths
+            const wscols = [
+                {wch: 15}, // ID
+                {wch: 25}, // Name
+                ...Array(activeContext.totalSessions).fill({wch: 12}), // Sessions
+                {wch: 15}, // Present Count
+                {wch: 15}  // Rate
+            ];
+            ws['!cols'] = wscols;
+            
+            XLSX.utils.book_append_sheet(wb, ws, "Attendance");
+            const filename = `Attendance_${activeContext.name}_${activeContext.groupName}_${new Date().toISOString().slice(0,10)}.xlsx`;
+            XLSX.writeFile(wb, filename);
+        }
+
+        function showDashboard() { 
+            // Save any unsaved changes before leaving
+            if (hasUnsavedChanges) {
+                saveAttendanceToDatabase(true);
+            }
+            
+            document.getElementById('studentsView').classList.add('hidden'); 
+            document.getElementById('dashboardView').classList.remove('hidden'); 
+            loadDashboard(); 
+        }
+        
+        // --- WARNING BEFORE LEAVING ---
+        window.addEventListener('beforeunload', (e) => {
+            if (hasUnsavedChanges) {
+                // Save immediately when leaving
+                saveAttendanceToDatabase(false);
+                e.preventDefault();
+                e.returnValue = 'You have unsaved changes. Are you sure you want to leave?';
+            }
+        });
+
+        // --- AUTH INIT ---
+        auth.onAuthStateChanged(u => { 
+            if(u) { 
+                document.getElementById('loginScreen').classList.add('hidden'); 
+                document.getElementById('app-container').classList.remove('hidden'); 
+                currentProf = {id: u.uid}; 
+                db.collection('professors').doc(u.uid).get().then(d => {
+                    if(d.exists) {
+                        currentProf = {id: d.id, ...d.data()}; 
+                        document.getElementById('profNameDisplay').innerText = currentProf.name; 
+                        loadDashboard(); 
+                        updateClock();
+                    }
+                }); 
+            } else { 
+                document.getElementById('loginScreen').classList.remove('hidden'); 
+            } 
+        });
+        
+        window.login = () => {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPass').value;
+            auth.signInWithEmailAndPassword(email, password)
+                .catch(e => {
+                    document.getElementById('loginError').innerText = e.message;
+                    document.getElementById('loginError').classList.remove('hidden');
+                });
+        };
+        
+        window.logout = () => auth.signOut();
+    </script>
+</body>
+</html>

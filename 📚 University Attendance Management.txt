@@ -1,0 +1,711 @@
+📚 University Attendance Management System - Complete User Guide
+Table of Contents
+System Overview
+
+User Roles & Permissions
+
+Getting Started
+
+Admin Dashboard
+
+Academic Structure Management
+
+Professor Management
+
+Student Management
+
+Attendance Tracking
+
+Professor Hours Tracking
+
+Reports & Analytics
+
+Settings & Profile
+
+Frequently Asked Questions
+
+System Overview
+The University Attendance Management System is a comprehensive platform designed to streamline the entire attendance tracking process in higher education institutions. The system handles everything from academic structure setup to real-time attendance marking and comprehensive reporting.
+
+Key Features at a Glance
+Feature	Description
+Multi-level User Management	Super Admin, Admins, Professors
+Academic Structure	Departments → Specialities → Years → Groups → Modules
+Attendance Tracking	Real-time marking with auto-lock after session
+Professor Hours	Track teaching hours with filters
+Automated Reports	Excel exports for attendance and hours
+Barcode System	Student ID barcodes for quick scanning
+User Roles & Permissions
+1. Super Admin (admin@his.edu.dz)
+The Super Admin has full system access and can:
+
+✅ Create/Edit/Delete all academic structures
+
+✅ Create/Edit/Delete professor accounts
+
+✅ Create/Edit/Delete admin accounts
+
+✅ View all reports and analytics
+
+✅ Access all system settings
+
+✅ Manage all users
+
+2. Regular Admin
+Regular admins can manage day-to-day operations:
+
+✅ Create/Edit/Delete departments, specialities, groups, modules
+
+✅ Enroll and manage students
+
+✅ View professor lists
+
+✅ View all attendance reports
+
+✅ Access personal settings
+
+❌ Cannot create or delete professor accounts
+
+❌ Cannot create other admin accounts
+
+3. Professor
+Professors have a dedicated interface for attendance marking:
+
+✅ View today's scheduled classes
+
+✅ Mark student attendance (present/absent)
+
+✅ Automatic session locking after class ends
+
+✅ Auto-save functionality
+
+✅ View personal teaching schedule
+
+✅ Access limited to own modules
+
+Getting Started
+Login Process
+Access the Platform
+
+Open your web browser
+
+Navigate to the system URL provided by your institution
+
+Enter Credentials
+
+Email address (provided by administrator)
+
+Password (initial password provided, can be changed later)
+
+Role-Based Redirection
+
+Admins → Admin Dashboard
+
+Professors → Professor Portal
+
+First-Time Login
+Change your password immediately
+
+Update your profile information
+
+Familiarize yourself with the interface
+
+Admin Dashboard
+Overview Section
+When you log in as an admin, you'll see:
+
+Statistics Cards
+Card	Information
+Total Products	Number of active students
+Today's Sales	Today's attendance sessions
+Total Profit	Overall attendance rate
+Low Stock Items	Students with poor attendance
+Quick Access Cards
+Structure - Manage university hierarchy
+
+Professors - Faculty management
+
+Attendance Reports - View/download session sheets
+
+Professor Hours - Track teaching hours
+
+Student Tracking - Monitor absences/presences
+
+Security - Admin controls and settings
+
+Academic Structure Management
+The system uses a hierarchical structure that mirrors real university organization:
+
+1. Departments (Filieres)
+Top-level organizational units (e.g., "Mathematics & Computer Science")
+
+Each department contains multiple specialities
+
+How to manage:
+
+Click "Structure" in sidebar
+
+View all departments as cards
+
+Click "Add Department" to create new
+
+Click on any department to view its specialities
+
+Use Edit/Delete buttons on each card
+
+2. Specialities
+Sub-divisions within departments (e.g., "Computer Science", "Mathematics")
+
+Each speciality contains multiple years (L1, L2, L3, M1, M2)
+
+How to manage:
+
+Click on a department
+
+View all specialities
+
+Click "Add Speciality" to create new
+
+Click on any speciality to view years
+
+3. Years
+Academic levels (L1, L2, L3, M1, M2)
+
+Each year contains groups and modules
+
+How to manage:
+
+Click on a speciality
+
+View all years as cards
+
+Click on any year to manage its groups and modules
+
+4. Groups
+Student groups within a year (e.g., "G1", "G2")
+
+Each group contains enrolled students
+
+How to manage:
+
+Click on a year
+
+In Groups section, click "Add Group"
+
+Enter group name
+
+Groups appear in list with Edit/Delete options
+
+5. Modules
+Courses taught within a year
+
+Each module has schedule, professor, and duration
+
+How to add a module:
+
+Click on a year
+
+In Modules section, click "Add Module"
+
+Fill in the form:
+
+Module Name - Course title
+
+Professor - Select from dropdown
+
+Target Group - Specific group or all groups
+
+Day of Week - Sunday through Thursday
+
+Start Time - When class begins
+
+Sessions per Week - Number of sessions (1-3)
+
+Semester Weeks - Duration (default 12 weeks)
+
+How to edit a module:
+
+Find the module in the list
+
+Click the Edit button (pencil icon)
+
+Modify any field (all fields are editable)
+
+Click "Update" to save changes
+
+How to delete a module:
+
+Find the module in the list
+
+Click the Delete button (trash icon)
+
+Confirm deletion in the popup
+
+Professor Management
+Viewing Professors
+Click "Professors" in sidebar
+
+View all professors as cards with:
+
+Professor name
+
+Email address
+
+Edit/Delete buttons
+
+Adding a Professor (Super Admin only)
+Click "Add Professor" button
+
+Fill in:
+
+Full Name - Professor's complete name
+
+Email - Login email address
+
+Password - Temporary password (user will change)
+
+Click "Save"
+
+Editing a Professor
+Find the professor card
+
+Click Edit button
+
+Modify name or email
+
+Click "Update"
+
+Deleting a Professor (Super Admin only)
+Find the professor card
+
+Click Delete button
+
+Confirm deletion
+
+Professor account is permanently removed
+
+Student Management
+Enrolling Students
+Navigate to the group (Structure → Department → Speciality → Year → Group)
+
+Click "Enroll Student" button
+
+Enter:
+
+Matricule (ID) - Unique student identifier
+
+Full Name - Student's complete name
+
+Click "Save"
+
+Viewing Students in a Group
+Click on any group
+
+View student list table with:
+
+Matricule (ID)
+
+Full Name
+
+Edit/Delete buttons for each student
+
+Editing Student Information
+Find the student in the list
+
+Click Edit button
+
+Modify ID or name
+
+Click "Update"
+
+Deleting a Student
+Find the student in the list
+
+Click Delete button
+
+Confirm deletion
+
+Attendance Tracking
+For Professors
+Daily Schedule View
+When professors log in, they see:
+
+Today's scheduled classes only
+
+Each class card shows:
+
+Module name
+
+Group name
+
+Start time
+
+Number of sessions
+
+Taking Attendance
+Click on a class card
+
+View student list with session columns
+
+For each student, mark:
+
+✅ Present (green check)
+
+❌ Absent (red X)
+
+Buttons change color when selected
+
+Smart Features
+Auto Scanner: USB barcode reader automatically detects student IDs
+
+Manual Entry: Type barcode if scanner is broken
+
+Quantity Controls: Use + and - buttons to adjust quantity
+
+Auto-Save: Progress saves automatically every 30 seconds
+
+Session Locking: Sessions lock automatically when time ends
+
+Session Status Indicators
+Status	Meaning
+LIVE	Session currently in progress
+Starts in Xh Ym	Future session, not yet available
+Finished	Session ended, locked for editing
+Completed	All sessions finalized
+Completing Attendance
+All sessions auto-save when finished
+
+Final report available when all sessions done
+
+Click "Download Final Report" for Excel file
+
+For Admins
+Viewing Attendance Reports
+Click "Attendance Reports" in sidebar
+
+Use filters:
+
+All Reports - Every report
+
+Finalized - Completed sessions only
+
+In Progress - Ongoing sessions
+
+Search by module, group, or professor
+
+Each report card shows:
+
+Module name
+
+Group name
+
+Professor name
+
+Total sessions
+
+Attendance statistics
+
+Status badge
+
+Downloading Reports
+Find the desired report
+
+Click "Download Excel"
+
+File includes:
+
+Student names and IDs
+
+Attendance per session
+
+Overall statistics
+
+Attendance percentages
+
+Professor Hours Tracking
+Overview
+Track how many hours each professor has taught with detailed filters.
+
+Accessing Professor Hours
+Click "Professor Hours" in sidebar
+
+View summary statistics:
+
+Total Teaching Hours - All professors combined
+
+Total Sessions - Number of sessions taught
+
+Avg Hours/Professor - Average per faculty
+
+Active Professors - Faculty with sessions
+
+Filter Options
+Period	Description
+This Week	Current week's sessions
+Last Week	Previous week's data
+This Month	Current month totals
+Last Month	Previous month data
+Semester	Last 12 weeks
+Custom Range	Choose specific dates
+Professor Hours Table
+Shows per professor:
+
+Professor name
+
+Email
+
+Total sessions
+
+Total hours
+
+Modules taught
+
+"View" button for details
+
+Detailed Session Log
+Chronological list of all sessions with:
+
+Date
+
+Professor
+
+Module
+
+Group
+
+Session count
+
+Duration
+
+Status
+
+Exporting Data
+Apply desired filters
+
+Click "Download Excel"
+
+File includes summary and detailed logs
+
+Student Attendance Tracking
+Purpose
+Monitor individual student attendance across all modules with detailed statistics.
+
+Accessing Student Tracking
+Click "Student Tracking" in sidebar
+
+Use filters to narrow down:
+
+Department - Select specific department
+
+Speciality - Filter by speciality
+
+Year - L1, L2, L3, M1, M2
+
+Group - Specific student group
+
+Module - Particular course
+
+Summary Statistics
+Statistic	Description
+Total Students	Students matching filters
+Total Modules	Modules in selection
+Total Sessions	All sessions combined
+Avg Attendance	Overall attendance rate
+Total Absences	Sum of all absences
+Student Attendance Table
+For each student-module combination:
+
+Student name and ID
+
+Group name
+
+Module name
+
+Expected sessions (weeks × sessions/week)
+
+Present count
+
+Absent count
+
+Attendance percentage
+
+Status indicator:
+
+🟢 Good (≥75%)
+
+🟡 Warning (50-74%)
+
+🔴 Critical (<50%)
+
+Student Details View
+Click "Details" to see:
+
+Complete student information
+
+Attendance summary with all metrics
+
+Weekly breakdown progress bar
+
+Exporting Student Data
+Apply filters
+
+Click "Export to Excel"
+
+File includes all student attendance data
+
+Reports & Analytics
+Available Reports
+1. Attendance Reports
+Per module/group attendance
+
+Session-by-session breakdown
+
+Finalized/in-progress status
+
+2. Professor Hours Reports
+Teaching hours per professor
+
+Session logs with dates
+
+Summary statistics
+
+3. Student Tracking Reports
+Individual student attendance
+
+Module-wise performance
+
+Absence tracking
+
+Export Formats
+All reports export as Excel (.xlsx)
+
+Includes headers and formatted data
+
+Ready for printing or further analysis
+
+Settings & Profile
+Accessing Settings
+Click "Settings" in sidebar
+
+View profile information
+
+Profile Information
+Name - Your full name
+
+Email - Login email (cannot be changed)
+
+Phone - Optional contact number
+
+Address - Optional address
+
+Changing Password
+Enter current password
+
+Enter new password
+
+Confirm new password
+
+Click "Update Profile"
+
+Admin Management (Super Admin only)
+Add Admin - Create new admin accounts
+
+Enter email and password
+
+Click "Add Admin"
+
+View Admins - List of all admin accounts
+
+Delete Admin - Remove admin access
+
+Frequently Asked Questions
+General Questions
+Q: What browsers are supported?
+A: All modern browsers: Chrome, Firefox, Edge, Safari
+
+Q: Can I access the system on mobile?
+A: Yes, the interface is fully responsive
+
+Q: How often is data backed up?
+A: Firebase automatically handles backups
+
+For Professors
+Q: What if I forget to mark attendance?
+A: The system auto-saves every 30 seconds
+
+Q: Can I modify attendance after class?
+A: No, sessions lock automatically when time ends
+
+Q: What if the barcode scanner doesn't work?
+A: Use the manual entry mode to type student IDs
+
+Q: How do I print barcode labels?
+A: From catalog view, click "Print Barcode" on any product
+
+For Admins
+Q: Why can't I add a professor?
+A: Only Super Admin can add professors
+
+Q: How do I create another admin?
+A: Super Admin can create admins in Settings
+
+Q: What's the difference between admin and super admin?
+A: Super admin can create professors and admins
+
+Q: How do I get attendance reports?
+A: Go to Attendance Reports and download Excel files
+
+Q: Can I edit a module after creating it?
+A: Yes, click Edit on any module and modify all fields
+
+Technical Issues
+Q: The page won't load. What should I do?
+A: Check internet connection and refresh the page
+
+Q: I get "permission denied" errors. Why?
+A: You may not have required permissions for that action
+
+Q: Excel exports aren't downloading. Why?
+A: Check if pop-ups are blocked in your browser
+
+Q: Changes aren't saving. What's wrong?
+A: Check Firebase connection and refresh the page
+
+Quick Reference
+Keyboard Shortcuts
+Action	Shortcut
+Submit forms	Enter
+Close modals	Escape
+Scan barcode	(Auto-detected)
+Status Colors
+Color	Meaning
+🟢 Green	Good/Complete/Success
+🟡 Yellow	Warning/In Progress
+🔴 Red	Critical/Error
+🔵 Blue	Information/Action
+Icons Guide
+Icon	Meaning
+✏️	Edit
+🗑️	Delete
+👁️	View Details
+📥	Download/Export
+🔍	Search
+➕	Add New
+Support Contacts
+For technical assistance:
+
+Email: support@university-attendance.com
+
+Phone: +213 (0) 123 456 789
+
+Hours: Sunday-Thursday, 8:00-17:00
+
+For administrative questions:
+
+Contact your department administrator
+
+Super Admin: admin@his.edu.dz
+
+*Documentation version 2.0 - Last updated: March 2026*
+
+© 2026 University Attendance Management System. All rights reserved.
