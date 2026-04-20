@@ -811,13 +811,29 @@
             const email = document.getElementById('loginEmail').value;
             const password = document.getElementById('loginPass').value;
             auth.signInWithEmailAndPassword(email, password)
-                .catch(e => {
-                    document.getElementById('loginError').innerText = e.message;
+                .catch(err => {
+                    console.error(err);
+                    document.getElementById('loginError').innerText = 'Invalid email or password. Please try again.';
                     document.getElementById('loginError').classList.remove('hidden');
                 });
         };
         
         window.logout = () => auth.signOut();
+
+        // Enter key navigation for login
+        document.getElementById('loginEmail').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.getElementById('loginPass').focus();
+            }
+        });
+
+        document.getElementById('loginPass').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                login();
+            }
+        });
     </script>
 </body>
 </html>
